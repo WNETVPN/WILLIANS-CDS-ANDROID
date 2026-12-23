@@ -3,8 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [ main ]
 
 jobs:
   build:
@@ -24,16 +23,29 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Conferir arquivos do projeto
+      - name: Extrair projeto ZIP
         run: |
-          echo 'Arquivos na raiz:'
+          ZIP_FILE=$(find . -maxdepth 1 -type f -name 'WILLIANS_CDS_ANDROID_GITHUB_FIREBASE_COMPLETO*.zip' | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo 'ERRO: ZIP do projeto não encontrado.'
+            exit 1
+          fi
+          mkdir -p /tmp/willians-project
+          unzip -q "$ZIP_FILE" -d /tmp/willians-project
+          SETTINGS=$(find /tmp/willians-project -type f -name settings.gradle | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo 'ERRO: settings.gradle não encontrado dentro do ZIP.'
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          cp -a "$PROJECT_DIR"/. "$GITHUB_WORKSPACE"/
+          echo 'Projeto extraído com sucesso.'
           ls -la
           test -f settings.gradle
-          test -f build.gradle
-          test -d app
+          test -f app/build.gradle
 
       - name: Compilar APK
-        run: gradle -p . assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace
 
       - name: Salvar APK
         uses: actions/upload-artifact@v4
