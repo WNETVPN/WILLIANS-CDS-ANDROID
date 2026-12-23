@@ -25,24 +25,23 @@ jobs:
 
       - name: Extrair projeto ZIP
         run: |
-          ZIP_FILE=$(find . -maxdepth 1 -type f -name 'WILLIANS_CDS_ANDROID_GITHUB_FIREBASE_COMPLETO*.zip' | head -n 1)
-          if [ -z "$ZIP_FILE" ]; then
-            echo 'ERRO: ZIP do projeto não encontrado.'
+          ZIP_FILE='WILLIANS_CDS_ANDROID_FIREBASE_CORRIGIDO_JVM17.zip'
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERRO: Arquivo $ZIP_FILE não encontrado na raiz."
+            ls -la
             exit 1
           fi
           mkdir -p /tmp/willians-project
           unzip -q "$ZIP_FILE" -d /tmp/willians-project
-          SETTINGS=$(find /tmp/willians-project -type f -name settings.gradle | head -n 1)
+          SETTINGS=$(find /tmp/willians-project -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
           if [ -z "$SETTINGS" ]; then
-            echo 'ERRO: settings.gradle não encontrado dentro do ZIP.'
+            echo 'ERRO: settings.gradle não encontrado.'
             exit 1
           fi
           PROJECT_DIR=$(dirname "$SETTINGS")
           cp -a "$PROJECT_DIR"/. "$GITHUB_WORKSPACE"/
-          echo 'Projeto extraído com sucesso.'
+          echo 'Projeto extraído.'
           ls -la
-          test -f settings.gradle
-          test -f app/build.gradle
 
       - name: Compilar APK
         run: gradle assembleDebug --stacktrace
