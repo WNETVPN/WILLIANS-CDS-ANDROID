@@ -3,7 +3,8 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 jobs:
   build:
@@ -23,8 +24,16 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Conferir arquivos do projeto
+        run: |
+          echo 'Arquivos na raiz:'
+          ls -la
+          test -f settings.gradle
+          test -f build.gradle
+          test -d app
+
       - name: Compilar APK
-        run: gradle assembleDebug
+        run: gradle -p . assembleDebug --stacktrace
 
       - name: Salvar APK
         uses: actions/upload-artifact@v4
